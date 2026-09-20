@@ -354,7 +354,7 @@ p {
   overflow: hidden;
   display: flex;
   box-shadow: 0 24px 60px #0008;
-  min-height: 22rem;
+  min-height: 21.8rem;
   flex-direction: column;
   justify-content: space-evenly;
 }
@@ -551,19 +551,20 @@ p {
   white-space: nowrap;
 }
 .capabilities {
-  min-height: 270vh;
+  min-height: 240vh;
   padding-top: 100px;
 }
 .capability-pin {
-  position: sticky;
-  top: 80px;
   display: grid;
-  min-height: calc(100vh - 140px);
   grid-template-columns: 1.35fr 1fr;
-  align-items: center;
+  align-items: start;
   gap: 42px;
+  margin-top: 3rem;
+  margin-bottom: 5rem;
 }
 .schematic {
+  position: sticky;
+  top: 110px;
   min-height: 430px;
   display: flex;
   flex-direction: column;
@@ -621,10 +622,56 @@ p {
   float: right;
   color: var(--green);
 }
-.capability-copy {
+.capability-stack {
+  --card-reveal: clamp(1rem, calc((100vh - 440px) / 4), 5rem);
+  display: grid;
+  grid-template-rows: repeat(5, 80vh);
+  gap: 0.5rem;
+}
+.capability-card {
+  position: sticky;
+  top: calc(110px + (var(--card-index) * var(--card-reveal)));
+  align-self: start;
+  z-index: var(--card-index);
+  min-height: 330px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px;
+  border: 1px solid #3e484f88;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--surface-high), var(--surface));
+  box-shadow: 0 22px 45px #0008;
+  transform-origin: center top;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+@supports (animation-timeline: view()) {
+  .capability-card {
+    animation: capability-card-depth linear both;
+    animation-timeline: view();
+    animation-range: entry 25vh cover 80vh;
+  }
+}
+@keyframes capability-card-depth {
+  to {
+    transform: scale(calc(1 - (var(--card-index) * 0.015)));
+  }
+}
+.capability-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, currentColor, transparent 32%);
+  content: "";
+  opacity: 0.08;
+}
+.capability-card:hover {
+  border-color: currentColor;
+  transform: translateY(-4px);
 }
 .step {
   display: flex;
@@ -648,11 +695,20 @@ p {
   background: var(--cyan);
   transition: 0.3s;
 }
-.capability-copy h3 {
+.capability-card .step {
+  justify-content: space-between;
+}
+.capability-card .step > b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.capability-card h3 {
+  margin: 0;
   font-size: 34px;
+  line-height: 1.05;
   letter-spacing: -0.04em;
 }
-.capability-copy p {
+.capability-card p {
   color: var(--muted);
   font-size: 16px;
   line-height: 1.7;
@@ -701,20 +757,41 @@ p {
     monospace;
 }
 .systems-window {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   overflow: hidden;
 }
+.systems-window::before,
+.systems-window::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(44px, 10vw, 132px);
+  content: "";
+  pointer-events: none;
+}
+.systems-window::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--deep), transparent);
+}
+.systems-window::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--deep), transparent);
+}
 .systems-track {
+  --showcase-card-width: 580px;
   display: flex;
   gap: 28px;
-  padding: 0 40px;
+  padding: 0 max(40px, calc((100vw - var(--showcase-card-width)) / 2));
+  will-change: transform;
   transition: transform 0.08s linear;
 }
 .showcase-card {
-  width: 580px;
-  min-width: 580px;
+  width: var(--showcase-card-width);
+  min-width: var(--showcase-card-width);
   height: 410px;
   display: flex;
   flex-direction: column;
@@ -1222,31 +1299,38 @@ footer {
     border-color: var(--cyan);
   }
   .mobile-navigation {
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    z-index: 1;
+    top: 6rem;
+    bottom: 0;
     right: 0;
     left: 0;
-    display: grid;
-    grid-template-rows: 0fr;
+    display: block;
+    height: calc(100dvh - 6rem);
     overflow: hidden;
     border-bottom: 1px solid transparent;
-    background: #121317f5;
+    background: var(--deep);
     opacity: 0;
     pointer-events: none;
+    transform: translateY(-10px);
+    visibility: hidden;
     transition:
-      grid-template-rows 0.3s ease,
       opacity 0.2s ease,
-      border-color 0.3s ease;
+      border-color 0.3s ease,
+      transform 0.3s ease,
+      visibility 0.3s ease;
     backdrop-filter: blur(18px);
   }
   .mobile-navigation.is-open {
-    grid-template-rows: 1fr;
     border-bottom-color: #3e484f66;
     opacity: 1;
     pointer-events: auto;
+    transform: translateY(0);
+    visibility: visible;
   }
   .mobile-navigation nav {
-    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
     display: grid;
     gap: 2px;
     padding: 0 20px;
@@ -1388,10 +1472,12 @@ footer {
     padding-top: 70px;
   }
   .capability-pin {
-    top: 70px;
+    grid-template-columns: 1fr;
     gap: 22px;
   }
   .schematic {
+    position: relative;
+    top: auto;
     min-height: 300px;
     padding: 16px;
   }
@@ -1400,7 +1486,17 @@ footer {
     padding: 10px 7px;
     font-size: 8px;
   }
-  .capability-copy h3 {
+  .capability-card {
+    top: calc(78px + (var(--card-index) * var(--card-reveal)));
+    min-height: 330px;
+    padding: 20px;
+  }
+  .capability-stack {
+    --card-reveal: clamp(1rem, calc((100vh - 360px) / 4), 3rem);
+    grid-template-rows: repeat(5, 80vh);
+    padding-bottom: 8vh;
+  }
+  .capability-card h3 {
     font-size: 28px;
   }
   .systems {
@@ -1410,12 +1506,17 @@ footer {
     padding: 24px 0;
   }
   .systems-track {
+    --showcase-card-width: calc(100vw - 42px);
     gap: 14px;
-    padding: 0 14px;
+    padding: 0 calc((100vw - var(--showcase-card-width)) / 2);
+  }
+  .systems-window::before,
+  .systems-window::after {
+    width: 42px;
   }
   .showcase-card {
-    width: calc(100vw - 42px);
-    min-width: calc(100vw - 42px);
+    width: var(--showcase-card-width);
+    min-width: var(--showcase-card-width);
     height: 390px;
     padding: 20px;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import {
   capabilityStories,
@@ -478,20 +478,26 @@ export function Capabilities() {
             SYSTEM STATUS <b>OPERATIONAL</b>
           </div>
         </div>
-        <div className="capability-copy">
-          <div className="step">
-            <span>STEP {story.step}</span>
-            <i>
-              <b style={{ width: `${(active + 1) * 20}%` }} />
-            </i>
-          </div>
-          <h3>{story.title}</h3>
-          <p>{story.desc}</p>
-          <div className="tag-list">
-            {story.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
+        <div className="capability-stack">
+          {capabilityStories.map((capability, index) => (
+            <article
+              className={`capability-card accent-${capability.accent}`}
+              key={capability.title}
+              style={{ "--card-index": index } as CSSProperties}
+            >
+              <h3>{capability.title}</h3>
+              <div className="step">
+                <span>STEP {capability.step}</span>
+                <b>0{index + 1}</b>
+              </div>
+              <p>{capability.desc}</p>
+              <div className="tag-list">
+                {capability.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -500,11 +506,13 @@ export function Capabilities() {
 
 export function Systems() {
   const rootRef = useRef<HTMLElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onScroll = () => {
       if (
         !rootRef.current ||
+        !windowRef.current ||
         !trackRef.current ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       )
@@ -516,7 +524,7 @@ export function Systems() {
       );
       const travel = Math.max(
         0,
-        trackRef.current.scrollWidth - window.innerWidth + 120,
+        trackRef.current.scrollWidth - windowRef.current.clientWidth,
       );
       trackRef.current.style.transform = `translate3d(-${progress * travel}px, 0, 0)`;
     };
@@ -536,7 +544,7 @@ export function Systems() {
           </div>
           <span className="counter">01 / 05</span>
         </div>
-        <div className="systems-window">
+        <div className="systems-window" ref={windowRef}>
           <div className="systems-track" ref={trackRef}>
             {showcasePanels.map((panel) => (
               <article className="showcase-card" key={panel.number}>
@@ -577,6 +585,62 @@ export function Systems() {
 }
 
 export function Scale() {
+  function CountUpRegion({ count, label }: { count: number; label: string }) {
+    const [value, setValue] = useState(0);
+    const countRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+      const element = countRef.current;
+      if (!element) return;
+
+      let animationFrame = 0;
+      let displayedValue = 0;
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      const animate = (nextValue: number) => {
+        cancelAnimationFrame(animationFrame);
+        const initialValue = displayedValue;
+        const start = performance.now();
+        const duration = 650;
+        const tick = (now: number) => {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          displayedValue = initialValue + (nextValue - initialValue) * eased;
+          setValue(Math.round(displayedValue));
+          if (progress < 1) animationFrame = requestAnimationFrame(tick);
+        };
+        animationFrame = requestAnimationFrame(tick);
+      };
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (prefersReducedMotion) {
+            displayedValue = entry.isIntersecting ? count : 0;
+            setValue(displayedValue);
+          } else {
+            animate(entry.isIntersecting ? count : 0);
+          }
+        },
+        { threshold: 0.35 },
+      );
+
+      observer.observe(element);
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(animationFrame);
+      };
+    }, [count]);
+
+    return (
+      <strong ref={countRef}>
+        {value}
+        {label}
+      </strong>
+    );
+  }
+
   return (
     <section className="container section scale" id="scale">
       <div className="scale-panel">
@@ -596,30 +660,34 @@ export function Scale() {
         </div>
         <div className="region-grid">
           {[
-            [
-              "NORTH AMERICA",
-              "38+ Portals",
-              "Localized e-commerce & consumer catalogs across US and Canadian locales.",
-            ],
-            [
-              "EUROPE & MEA",
-              "62+ Portals",
-              "Multi-lingual governance across 18 unique language engines.",
-            ],
-            [
-              "ASIA PACIFIC",
-              "40+ Portals",
-              "CJK character set optimization and cellular bandwidth budgeting.",
-            ],
-            [
-              "ENTERPRISE HUB",
-              "1 Unified Engine",
-              "Centralized atomic design system shared across every region.",
-            ],
-          ].map(([region, count, copy]) => (
+            {
+              region: "NORTH AMERICA",
+              count: 38,
+              label: "+ Portals",
+              copy: "Localized e-commerce & consumer catalogs across US and Canadian locales.",
+            },
+            {
+              region: "EUROPE & MEA",
+              count: 62,
+              label: "+ Portals",
+              copy: "Multi-lingual governance across 18 unique language engines.",
+            },
+            {
+              region: "ASIA PACIFIC",
+              count: 40,
+              label: "+ Portals",
+              copy: "CJK character set optimization and cellular bandwidth budgeting.",
+            },
+            {
+              region: "ENTERPRISE HUB",
+              count: 1,
+              label: " Unified Engine",
+              copy: "Centralized atomic design system shared across every region.",
+            },
+          ].map(({ region, count, label, copy }) => (
             <article key={region}>
               <span>{region}</span>
-              <strong>{count}</strong>
+              <CountUpRegion count={count} label={label} />
               <p>{copy}</p>
               <b>RTT: 18ms Median</b>
             </article>

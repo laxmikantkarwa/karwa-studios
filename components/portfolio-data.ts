@@ -8,7 +8,7 @@ export const capabilityStories = [
   },
   {
     step: "02 / 05",
-    title: "Frontend Systems & Reusable HOCs",
+    title: "Frontend Systems & HOCs",
     desc: "Authoring reusable Higher-Order Component decorators that eliminate 40% of repetitive code while ensuring deterministic error containment.",
     tags: ["Reusable HOCs", "Normalized Redux", "Micro-Frontends"],
     accent: "secondary",
