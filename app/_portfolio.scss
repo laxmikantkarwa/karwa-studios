@@ -1492,7 +1492,7 @@ footer {
     padding: 20px;
   }
   .capability-stack {
-    --card-reveal: clamp(1rem, calc((100vh - 360px) / 4), 3rem);
+    --card-reveal: clamp(1rem, calc((100vh - 360px) / 4), 4.5rem);
     grid-template-rows: repeat(5, 80vh);
     padding-bottom: 8vh;
   }
