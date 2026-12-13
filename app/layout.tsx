@@ -1,23 +1,45 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import "./tailwind.css";
-import "./globals.scss";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk, Syne } from "next/font/google";
+import SmoothScroll from "@/components/smooth-scroll";
+import "./globals.css";
+
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--ff-grotesk",
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin"],
+  variable: "--ff-inter",
   display: "swap",
 });
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--ff-mono",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--ff-syne",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--ff-jakarta",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Frontend Engineering Portfolio",
+  title: "Karwa® Studios — Laxmikant Karwa, Creative Engineering",
   description:
-    "High-performance frontend architecture, UI engineering, and scalable systems.",
+    "Laxmikant Karwa — frontend architect and creative engineer building thoughtful, scalable, and engaging digital systems.",
 };
 
 export default function RootLayout({
@@ -26,20 +48,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html
+      lang="en"
+      className={`dark ${grotesk.variable} ${inter.variable} ${mono.variable} ${syne.variable} ${jakarta.variable}`}
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${inter.className} ${mono.variable} antialiased`}>
+      <body className="bg-surface-base text-text-primary antialiased">
+        <SmoothScroll />
         {children}
       </body>
     </html>
